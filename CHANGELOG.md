@@ -7,6 +7,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The test entry point reads the command line into a 64 byte buffer instead of a 1024 byte one, which reduces its stack
+  usage by about 2 KiB. Requires `semihosting` 0.1.26.
+
 ## [0.7.3]
 
 ### Changed

@@ -1,4 +1,5 @@
 use core::convert::Infallible;
+use core::mem::MaybeUninit;
 use std::sync::LazyLock;
 
 pub use linkme;
@@ -48,7 +49,7 @@ pub fn setup() {
 
 type Args = Vec<Result<&'static str, Infallible>>;
 
-pub fn args() -> Result<Args, Infallible> {
+pub fn args(_buf: &mut [MaybeUninit<u8>]) -> Result<Args, Infallible> {
     // We want to return an Iterator over `Result<&'static str, Error>` in order to
     // match the API of semihosting's `args()` / `Args`.
     // `std` has `String` args, so let's make those `'static`.
