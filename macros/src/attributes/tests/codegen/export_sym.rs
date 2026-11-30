@@ -6,6 +6,7 @@ use std::hash::{DefaultHasher, Hash as _, Hasher as _};
 
 pub(crate) fn export_sym(
     test: &TestFunc,
+    index: usize,
     ident_entrypoint: Ident,
     default_timeout: Option<u32>,
 ) -> proc_macro2::TokenStream {
@@ -39,8 +40,9 @@ pub(crate) fn export_sym(
         // Generate a symbol name which is actually a JSON object describing the test so that probe-rs can parse it.
 
         let sym_name = format!(
-            r#"{{"disambiguator":{},"name":"{}","ignored":{},"should_panic":{}{}}}"#,
+            r#"{{"disambiguator":{},"index":{},"name":"{}","ignored":{},"should_panic":{}{}}}"#,
             _crate_local_disambiguator(), // disambiguator is needed to allow multiple identical test in different modules
+            index, // position of the test in its module: the compiler does not keep the source order of the symbols
             _json_escape(&test_name.to_string()),
             if ignore { "true" } else { "false" },
             if should_panic { "true" } else { "false" },
