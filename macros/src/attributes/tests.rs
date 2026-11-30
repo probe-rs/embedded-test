@@ -39,7 +39,8 @@ pub(crate) fn expand(args: TokenStream, input: TokenStream) -> TokenStream {
     let tests = validated_module
         .tests
         .iter()
-        .map(|test| codegen::test(test, &validated_module));
+        .enumerate()
+        .map(|(index, test)| codegen::test(test, index, &validated_module));
     let init_fns = validated_module.init_funcs.values().map(|i| &i.func);
 
     let mod_name = format_ident!("{}", validated_module.module_name);

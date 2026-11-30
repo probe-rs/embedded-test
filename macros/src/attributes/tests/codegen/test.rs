@@ -5,7 +5,7 @@ use crate::attributes::tests::validate::{TestFunc, ValidatedModule};
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 
-pub(crate) fn test(test: &TestFunc, module: &ValidatedModule) -> TokenStream {
+pub(crate) fn test(test: &TestFunc, index: usize, module: &ValidatedModule) -> TokenStream {
     let ident = &test.func.sig.ident;
     let ident_entrypoint = format_ident!("__{}_entrypoint", ident);
     let cfgs = &test.cfgs;
@@ -39,7 +39,12 @@ pub(crate) fn test(test: &TestFunc, module: &ValidatedModule) -> TokenStream {
     );
 
     // A static symbol that will be exported that describes the test and can be parsed by probe-rs.
-    let sym = export_sym(test, ident_entrypoint, module.macro_args.default_timeout);
+    let sym = export_sym(
+        test,
+        index,
+        ident_entrypoint,
+        module.macro_args.default_timeout,
+    );
 
     quote! {
         #[cfg_attr(rust_analyzer, ::core::prelude::v1::test)]

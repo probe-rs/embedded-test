@@ -7,6 +7,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The test symbols carry the position of the test in its module (`index`), so that probe-rs can list and run the tests
+  in source order.
+
 ## [0.7.3]
 
 ### Changed
