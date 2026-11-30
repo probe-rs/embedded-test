@@ -1,4 +1,5 @@
 use crate::{export, TestOutcome};
+use core::mem::MaybeUninit;
 
 #[cfg_attr(feature = "std", path = "std.rs")]
 #[cfg_attr(feature = "semihosting", path = "semihosting.rs")]
@@ -59,7 +60,9 @@ unsafe extern "C" fn __embedded_test_start() -> ! {
     // Invoke the user provided setup function, if it exists or run a default (empty) setup function.
     hosting::setup();
 
-    let args = &export::hosting::args().expect("Failed to get cmdline via semihosting");
+    // The longest command a runner sends is `run_addr <usize>`, which is 29 bytes on 64 bit.
+    let mut buf = [MaybeUninit::<u8>::uninit(); 64];
+    let args = export::hosting::args(&mut buf).expect("Failed to get cmdline via semihosting");
     // this is an iterator already with semihosting, not on std
     let mut args = args.into_iter();
 

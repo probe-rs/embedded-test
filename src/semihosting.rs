@@ -1,8 +1,9 @@
-use semihosting::experimental::env::Args;
+use core::mem::MaybeUninit;
+use semihosting::experimental::env::ArgsIn;
 use semihosting::io;
 
-pub fn args() -> io::Result<Args<1024>> {
-    semihosting::experimental::env::args::<1024>()
+pub fn args(buf: &mut [MaybeUninit<u8>]) -> io::Result<ArgsIn<'_>> {
+    semihosting::experimental::env::args_in(buf)
 }
 
 pub fn setup() {
