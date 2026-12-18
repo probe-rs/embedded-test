@@ -3,6 +3,7 @@ use proc_macro::Span;
 use proc_macro2::Ident;
 use quote::{format_ident, quote};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
+use syn::ext::IdentExt;
 
 pub(crate) fn export_sym(
     test: &TestFunc,
@@ -12,7 +13,7 @@ pub(crate) fn export_sym(
     let cfgs = &test.cfgs;
     let should_panic = test.should_panic;
     let ignore = test.ignore;
-    let test_name = &test.func.sig.ident;
+    let test_name = test.func.sig.ident.unraw();
     let ident_var = format_ident!("__{}_SYM", test_name.to_string().to_uppercase());
     let timeout = test.timeout.or(default_timeout);
 
@@ -28,7 +29,7 @@ pub(crate) fn export_sym(
             #[embedded_test::export::hosting::distributed_slice(embedded_test::export::hosting::TESTS)]
             #[linkme(crate= embedded_test::export::hosting::linkme)]
                 static #ident_var: embedded_test::export::hosting::Test = embedded_test::export::hosting::Test {
-                    name:  concat!(module_path!(), "::", stringify!(#test_name)),
+                    name: concat!(module_path!(), "::", stringify!(#test_name)),
                     function: #ident_entrypoint,
                     should_panic: #should_panic,
                     ignored: #ignore,

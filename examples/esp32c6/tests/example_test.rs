@@ -112,4 +112,56 @@ mod tests {
     fn it_timeouts() {
         loop {} // should run into the 10s timeout
     }
+
+    // Tests can have raw identifiers as names.
+    #[test]
+    fn r#break() {}
+
+    // Custom init function with raw name
+    fn r#continue() -> Context {
+        let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
+        let peripherals = esp_hal::init(config);
+
+        let timg0 = TimerGroup::new(peripherals.TIMG0);
+        let sw_interrupt =
+            esp_hal::interrupt::software::SoftwareInterruptControl::new(peripherals.SW_INTERRUPT);
+        esp_rtos::start(timg0.timer0, sw_interrupt.software_interrupt0);
+
+        // The init function can return some state, which can be consumed by the testcases
+        Context {
+            i2c0: peripherals.I2C0,
+        }
+    }
+
+    // Init functions can have raw identifiers as names.
+    #[test(init = r#continue)]
+    fn raw_init_function_name_works() {}
+}
+
+#[cfg(test)]
+#[embedded_test::tests(executor=esp_rtos::embassy::Executor::new())]
+mod raw_init_fn_name {
+    use super::*;
+    use esp_hal::clock::CpuClock;
+    use esp_hal::timer::timg::TimerGroup;
+
+    #[init]
+    fn r#break() -> Context {
+        let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
+        let peripherals = esp_hal::init(config);
+
+        let timg0 = TimerGroup::new(peripherals.TIMG0);
+        let sw_interrupt =
+            esp_hal::interrupt::software::SoftwareInterruptControl::new(peripherals.SW_INTERRUPT);
+        esp_rtos::start(timg0.timer0, sw_interrupt.software_interrupt0);
+
+        // The init function can return some state, which can be consumed by the testcases
+        Context {
+            i2c0: peripherals.I2C0,
+        }
+    }
+
+    // Redundantly naming a raw-ident named init function also works.
+    #[test(init = r#break)]
+    fn raw_init_function_name_works() {}
 }

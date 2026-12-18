@@ -1,5 +1,5 @@
 use crate::attributes::tests::parse::{FuncAttribute, FunctionWithAttributes};
-use syn::{spanned::Spanned, Attribute, ItemFn, ReturnType, Type};
+use syn::{ext::IdentExt, spanned::Spanned, Attribute, ItemFn, ReturnType, Type};
 
 pub(crate) struct InitFunc {
     pub name: String,
@@ -44,7 +44,7 @@ impl TryFrom<FunctionWithAttributes> for InitFunc {
             ReturnType::Type(.., ty) => Some(*ty.clone()),
         };
         Ok(InitFunc {
-            name: func.sig.ident.to_string(),
+            name: func.sig.ident.unraw().to_string(),
             asyncness: func.sig.asyncness.is_some(),
             func,
             state,

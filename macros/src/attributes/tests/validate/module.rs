@@ -4,6 +4,7 @@ use crate::attributes::tests::validate::{AnnotatedFunction, InitFunc, OtherFunc,
 use proc_macro2::Span;
 use quote::quote;
 use std::collections::HashMap;
+use syn::ext::IdentExt;
 use syn::spanned::Spanned;
 use syn::Item;
 
@@ -47,7 +48,10 @@ impl ValidatedModule {
 
     pub(crate) fn init_function_for_test(&self, test: &TestFunc) -> Option<&InitFunc> {
         if let Some(custom_init) = test.custom_init.as_ref() {
-            return Some(self.init_funcs.get(&custom_init.to_string()).unwrap());
+            let custom_init_str = custom_init.unraw().to_string();
+            return Some(self.init_funcs.get(&custom_init_str).unwrap_or_else(|| {
+                panic!("Custom init function {custom_init_str} not found in the module")
+            }));
         }
 
         self.default_init
@@ -124,7 +128,7 @@ fn collect_init_functions(
 
     for test in tests {
         if let Some(init_fn_ident) = test.custom_init.as_ref() {
-            let init_fn_name = init_fn_ident.to_string();
+            let init_fn_name = init_fn_ident.unraw().to_string();
 
             if map.contains_key(&init_fn_name) {
                 continue;
@@ -132,7 +136,7 @@ fn collect_init_functions(
 
             if let Some(pos) = other_funcs
                 .iter()
-                .position(|f| f.0.func.sig.ident == init_fn_name)
+                .position(|f| f.0.func.sig.ident.unraw() == init_fn_name)
             {
                 let init_func = InitFunc::try_from(other_funcs.remove(pos).0)?;
                 map.insert(init_fn_name, init_func);

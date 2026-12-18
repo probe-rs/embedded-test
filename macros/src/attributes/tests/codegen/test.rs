@@ -4,10 +4,11 @@ use crate::attributes::tests::codegen::wrap_with_executor::wrap_with_executor;
 use crate::attributes::tests::validate::{TestFunc, ValidatedModule};
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
+use syn::ext::IdentExt;
 
 pub(crate) fn test(test: &TestFunc, module: &ValidatedModule) -> TokenStream {
     let ident = &test.func.sig.ident;
-    let ident_entrypoint = format_ident!("__{}_entrypoint", ident);
+    let ident_entrypoint = format_ident!("__{}_entrypoint", ident.unraw());
     let cfgs = &test.cfgs;
     let test_func = &test.func;
     let mut embassy_task = None;
