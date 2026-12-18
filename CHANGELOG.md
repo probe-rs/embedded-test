@@ -7,6 +7,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `r#break` (or any other raw identifier) is now allowed as a test or init function name.
+
 ## [0.7.3]
 
 ### Changed

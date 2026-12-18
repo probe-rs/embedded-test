@@ -2,7 +2,9 @@
 use proc_macro::TokenStream;
 use proc_macro2::Span;
 use quote::{format_ident, quote};
-use syn::{parse_macro_input, spanned::Spanned, Attribute, ItemFn, ReturnType, Safety};
+use syn::{
+    ext::IdentExt, parse_macro_input, spanned::Spanned, Attribute, ItemFn, ReturnType, Safety,
+};
 
 pub(crate) fn expand(args: TokenStream, item: TokenStream) -> TokenStream {
     if !args.is_empty() {
@@ -76,7 +78,7 @@ fn codegen(fun: &ItemFn) -> TokenStream {
 
     if cfg!(feature = "std") {
         // Export the setup function so that we can collect it using linkme when on std
-        let ident_var = format_ident!("__{}_SETUP_SYM", ident.to_string().to_uppercase());
+        let ident_var = format_ident!("__{}_SETUP_SYM", ident.unraw().to_string().to_uppercase());
         quote!(
             #(#attrs)*
             #[inline(never)]
